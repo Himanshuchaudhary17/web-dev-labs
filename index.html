@@ -1,7 +1,6 @@
 
-<!-- Himanshu Chaudhary — Lab 10 -->
-
 <!DOCTYPE html>
+<!-- Himanshu Chaudhary — Lab 13 -->
 <html lang="en">
 
 <head>
@@ -30,10 +29,29 @@
 
         <p>This page was updated using a Git feature branch.</p>
 
+        <!-- Original Vanilla JavaScript Like Counter -->
         <button id="like-btn">Like this page</button>
         <p id="like-count">0 likes</p>
         <p id="like-message"></p>
 
+        <!-- Lab 13 — Vue.js Reactive Counter -->
+        <section>
+            <h2>Vue Demo (separate from the counter above)</h2>
+
+            <div id="vue-demo">
+                <p>{{ likes }} likes</p>
+
+                <button type="button" @click="increment">
+                    Like this page (Vue)
+                </button>
+
+                <p v-if="likes >= 5">
+                    Thanks for all the love!
+                </p>
+            </div>
+        </section>
+
+        <!-- Original Dark Mode Feature -->
         <button id="theme-btn">Toggle dark mode</button>
 
         <h2>Random Cat Fact</h2>
@@ -64,7 +82,7 @@
         <p>
             One website I find useful for learning web development is
             <a href="https://developer.mozilla.org/"
-               target="_blank">
+               target="_blank" rel="noopener noreferrer">
                 MDN Web Docs
             </a>.
         </p>
@@ -171,7 +189,31 @@
     <footer>
         <p>&copy; 2026 Himanshu Chaudhary</p>
     </footer>
+
+    <!-- Existing compiled TypeScript (Labs 11–12) -->
     <script src="dist/script.js"></script>
+
+    <!-- Lab 13 — Vue.js via CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+
+    <!-- Lab 13 — Vue Reactive Component -->
+    <script>
+        const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    likes: 0
+                };
+            },
+
+            methods: {
+                increment() {
+                    this.likes++;
+                }
+            }
+        }).mount("#vue-demo");
+    </script>
 
 </body>
 </html>
