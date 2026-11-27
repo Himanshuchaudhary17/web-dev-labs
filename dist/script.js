@@ -1,5 +1,6 @@
 "use strict";
-// Himanshu Chaudhary — Lab 11
+// Himanshu Chaudhary — Lab 12
+// TypeScript Part 2: Precise Types
 // Previous Lab — Variables and Data Types
 const studentName = "Ada";
 let labsCompleted = 6;
@@ -21,10 +22,20 @@ function storageAvailable() {
     }
 }
 const canUseStorage = storageAvailable();
-// Lab 11 — Part 2: Typed LikeCounter Object
+// LAB 12 — Part 1: Precise DOM Element Types
 const likeBtn = document.querySelector("#like-btn");
 const likeCount = document.querySelector("#like-count");
 const likeMessage = document.querySelector("#like-message");
+// LAB 12 — Part 2: Union Types and Narrowing
+function formatLikes(value) {
+    if (typeof value === "string") {
+        return `${parseInt(value, 10)} likes`;
+    }
+    return `${value} likes`;
+}
+console.log(formatLikes(7));
+console.log(formatLikes("7"));
+// Lab 11 — Typed LikeCounter Object
 const LikeCounter = {
     likes: canUseStorage
         ? Number(localStorage.getItem("likes")) || 0
@@ -38,7 +49,7 @@ const LikeCounter = {
     },
     render() {
         if (likeCount) {
-            likeCount.textContent = `${this.likes} likes`;
+            likeCount.textContent = formatLikes(this.likes);
         }
         if (likeMessage) {
             if (this.likes >= 10) {
@@ -56,26 +67,41 @@ const LikeCounter = {
     }
 };
 LikeCounter.render();
-if (likeBtn) {
+// LAB 12 — Part 1: Defensive Null Guard
+if (likeBtn && likeCount) {
     likeBtn.addEventListener("click", function () {
         LikeCounter.increment();
     });
 }
 else {
-    console.warn("like-btn not found on this page");
+    console.warn("Like button or count element missing from the page");
+}
+function getStoredTheme() {
+    if (!canUseStorage) {
+        return "light";
+    }
+    return localStorage.getItem("theme") === "dark"
+        ? "dark"
+        : "light";
+}
+function applyStoredTheme() {
+    if (getStoredTheme() === "dark") {
+        document.body.classList.add("dark");
+    }
+    else {
+        document.body.classList.remove("dark");
+    }
 }
 // Lab 10 — Persistent Dark Mode
 const themeBtn = document.querySelector("#theme-btn");
-if (canUseStorage &&
-    localStorage.getItem("theme") === "dark") {
-    document.body.classList.add("dark");
-}
+applyStoredTheme();
 if (themeBtn) {
     themeBtn.addEventListener("click", function () {
         document.body.classList.toggle("dark");
         const isDark = document.body.classList.contains("dark");
+        const currentTheme = isDark ? "dark" : "light";
         if (canUseStorage) {
-            localStorage.setItem("theme", isDark ? "dark" : "light");
+            localStorage.setItem("theme", currentTheme);
         }
     });
 }
@@ -97,7 +123,7 @@ if (form && zipInput) {
         }
     });
 }
-// Lab 11 — Part 2: Typed Arrays and Loops
+// Lab 11 — Typed Arrays and Loops
 const goals = [
     "HTML",
     "CSS",
@@ -125,8 +151,8 @@ async function showGreeting() {
     const message = await getGreetingAfterDelay();
     console.log(message);
 }
-showGreeting();
-// Lab 9 — Fetch API With TypeScript
+void showGreeting();
+// LAB 12 — Part 5: Async Function Return Type
 const factBtn = document.querySelector("#fact-btn");
 const factDisplay = document.querySelector("#fact-display");
 async function loadFact() {
@@ -164,10 +190,14 @@ if (locationBtn && locationDisplay) {
         locationDisplay.textContent =
             "Getting your location...";
         navigator.geolocation.getCurrentPosition(function (position) {
-            const lat = position.coords.latitude.toFixed(2);
-            const lon = position.coords.longitude.toFixed(2);
+            const here = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy
+            };
             locationDisplay.textContent =
-                `You're near ${lat}, ${lon}`;
+                `You're near ${here.latitude.toFixed(2)}, ` +
+                    `${here.longitude.toFixed(2)}`;
         }, function (error) {
             if (error.code === 1) {
                 locationDisplay.textContent =
@@ -189,15 +219,34 @@ function loadFromStorage(key) {
     const raw = localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
 }
-// Test with a number
-saveToStorage("testLikes", 5);
-const savedLikes = loadFromStorage("testLikes");
-console.log("Saved number:", savedLikes);
-// Test with a CatFact object
-const sampleFact = {
-    fact: "Cats have excellent night vision.",
-    length: 33
-};
-saveToStorage("lastFact", sampleFact);
-const savedFact = loadFromStorage("lastFact");
-console.log("Saved CatFact:", savedFact);
+if (canUseStorage) {
+    saveToStorage("testLikes", 5);
+    const savedLikes = loadFromStorage("testLikes");
+    console.log("Saved number:", savedLikes);
+    const sampleFact = {
+        fact: "Cats have excellent night vision.",
+        length: 33
+    };
+    saveToStorage("lastFact", sampleFact);
+    const savedFact = loadFromStorage("lastFact");
+    console.log("Saved CatFact:", savedFact);
+}
+// Demonstrate Partial<T>
+function demoPartialLocation() {
+    const empty = {};
+    console.log("PartialLocation with no properties at all is valid:", empty);
+}
+// Demonstrate Readonly<Required<T>>
+function demoFixedLocation() {
+    const fixed = {
+        latitude: 41.88,
+        longitude: -87.63,
+        accuracy: 10
+    };
+    console.log("FixedLocation value (read-only, all three properties guaranteed present):", fixed.latitude, fixed.longitude, fixed.accuracy);
+    // Uncomment temporarily for the required error screenshot:
+    // fixed.latitude = 50;
+}
+demoPartialLocation();
+demoFixedLocation();
+// End of Lab 12
